@@ -24,20 +24,29 @@ export type News = {
   category: Category;
 } & MicroCMSListContent;
 
-if (!process.env.MICROCMS_SERVICE_DOMAIN) {
-  throw new Error('MICROCMS_SERVICE_DOMAIN is required');
-}
+let client: ReturnType<typeof createClient> | null = null;
 
-if (!process.env.MICROCMS_API_KEY) {
-  throw new Error('MICROCMS_API_KEY is required');
-}
+function getClient() {
+  if (client) return client;
 
-const client = createClient({
-  serviceDomain: process.env.MICROCMS_SERVICE_DOMAIN,
-  apiKey: process.env.MICROCMS_API_KEY,
-});
+  if (!process.env.MICROCMS_SERVICE_DOMAIN) {
+    throw new Error('MICROCMS_SERVICE_DOMAIN is required');
+  }
+
+  if (!process.env.MICROCMS_API_KEY) {
+    throw new Error('MICROCMS_API_KEY is required');
+  }
+
+  client = createClient({
+    serviceDomain: process.env.MICROCMS_SERVICE_DOMAIN,
+    apiKey: process.env.MICROCMS_API_KEY,
+  });
+
+  return client;
+}
 
 export const getMembersList = async (queries?: MicroCMSQueries) => {
+  const client = getClient();
   const listData = await client.getList<Member>({
     endpoint: 'members',
     queries,
@@ -46,6 +55,7 @@ export const getMembersList = async (queries?: MicroCMSQueries) => {
 };
 
 export const getNewsList = async (queries?: MicroCMSQueries) => {
+  const client = getClient();
   const listData = await client.getList<News>({
     endpoint: 'news',
     queries,
@@ -57,6 +67,7 @@ export const getNewsDetail = async (
   contentId: string,
   queries?: MicroCMSQueries
 ) => {
+  const client = getClient();
   const detailData = await client.getListDetail<News>({
     endpoint: 'news',
     contentId,
@@ -75,6 +86,7 @@ export const getCategoryDetail = async (
   contentId: string,
   queries?: MicroCMSQueries
 ) => {
+  const client = getClient();
   const detailData = await client.getListDetail<Category>({
     endpoint: 'categories',
     contentId,
@@ -85,6 +97,7 @@ export const getCategoryDetail = async (
 };
 
 export const getAllNewsList = async () => {
+  const client = getClient();
   const listData = await client.getAllContents<News>({
     endpoint: 'news',
   });
@@ -93,6 +106,7 @@ export const getAllNewsList = async () => {
 };
 
 export const getAllCategoryList = async () => {
+  const client = getClient();
   const listData = await client.getAllContents<Category>({
     endpoint: 'categories',
   });
