@@ -2,8 +2,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 
 import styles from './index.module.css';
-import Category from '../Category';
-import Date from '../Date';
+import Category from '@/app/_components/Category';
+import Date from '@/app/_components/Date';
 import { News } from '@/app/_libs/microcms';
 
 type Props = {
